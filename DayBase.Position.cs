@@ -242,5 +242,4 @@ public partial class DayBase
         }
         return Math.Abs(a + v[n - 1].X * v[0].Y - v[0].X * v[n - 1].Y) / 2.0;
     }
-
 }
