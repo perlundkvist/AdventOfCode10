@@ -6,22 +6,14 @@
         {
             var input = GetInput("2026_03");
 
-            var map = new List<Position>();
-            for (var line = 0; line < input.Count; line++)
-            {
-                for (var col = 0; col < input[line].Length; col++)
-                {
-                    if (input[line][col] == '#')
-                        map.Add(new Position(line, col));
-                }
-            }
+            var map = Position.GetMap(input, '#');
 
             var squares = 0;
             var count = 0;
             foreach (var pos in map)
             {
                 //Console.WriteLine($"Checking: {pos}");
-                Console.WriteLine($"Checking: {count++} / {map.Count}");
+                //Console.WriteLine($"Checking: {count++} / {map.Count}");
                 var right = map.Where(p => p.Line == pos.Line && p.Col > pos.Col).ToList();
                 foreach (var r in right)
                 {
@@ -40,7 +32,7 @@
 
             foreach (var pos in map)
             {
-                Console.WriteLine($"Checking: {count++} / {map.Count}");
+                //Console.WriteLine($"Checking: {count++} / {map.Count}");
                 foreach (var pos2 in map.Where(p => p != pos && p.Line >= pos.Line && p.Col >= pos.Col))
                 {
                     var lineDiff = pos2.Line - pos.Line;

@@ -122,6 +122,34 @@ public partial class DayBase
             Console.WriteLine();
         }
 
+        public static List<Position> GetMap(List<string> input, char match)
+        {
+            var map = new List<Position>();
+            for (var line = 0; line < input.Count; line++)
+            {
+                for (var col = 0; col < input[line].Length; col++)
+                {
+                    if (input[line][col] == match)
+                        map.Add(new Position(line, col));
+                }
+            }
+            return map;
+        }
+
+        public static List<Position<T>> GetMap<T>(List<string> input, char match)
+        {
+            var map = new List<Position<T>>();
+            for (var line = 0; line < input.Count; line++)
+            {
+                for (var col = 0; col < input[line].Length; col++)
+                {
+                    if (input[line][col] == match)
+                        map.Add(new Position<T>(line, col, (T)Convert.ChangeType(input[line][col], typeof(T))));
+                }
+            }
+            return map;
+        }
+
     }
 
     public record PositionString(long Line, long Col, string Value) : Position(Line, Col)
