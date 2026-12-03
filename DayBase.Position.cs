@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace AdventOfCode10;
 
@@ -150,6 +151,33 @@ public partial class DayBase
             return map;
         }
 
+        public static List<Position<T>> GetMap<T>(List<string> input, string regex)
+        {
+            var map = new List<Position<T>>();
+            var pattern = new Regex(regex);
+            for (var line = 0; line < input.Count; line++)
+            {
+                for (var col = 0; col < input[line].Length; col++)
+                {
+                    if (pattern.IsMatch(input[line][col].ToString()))
+                        map.Add(new Position<T>(line, col, GetValue<T>(input[line][col])));
+                }
+            }
+            return map;
+        }
+
+        private static T GetValue<T>(char v)
+        {
+            return Type.GetTypeCode(typeof(T)) switch
+            {
+                TypeCode.Int32 => (T)(object)int.Parse(v.ToString()),
+                TypeCode.Int64 => (T)(object)long.Parse(v.ToString()),
+                TypeCode.Double => (T)(object)double.Parse(v.ToString()),
+                TypeCode.Char => (T)(object)v,
+                TypeCode.String => (T)(object)v.ToString(),
+                _ => throw new NotSupportedException($"Type {typeof(T)} is not supported."),
+            };
+        }
     }
 
     public record PositionString(long Line, long Col, string Value) : Position(Line, Col)
