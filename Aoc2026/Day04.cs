@@ -1,27 +1,41 @@
-﻿namespace AdventOfCode10.Aoc2026
+﻿using System.Diagnostics;
+
+namespace AdventOfCode10.Aoc2026
 {
     internal class Day04 : DayBase
     {
         internal void Run()
         {
-            var input = GetInput("2026_04s");
+            var input = GetInput("2026_04");
 
+            var sw = new Stopwatch();
+            sw.Start();
             var count = 0;
             foreach (var line in input)
             {
                 var result = Test(line);
-                Console.WriteLine($"Line: {line} Result: {result}");
+                //Console.WriteLine($"Line: {line} Result: {result}");
                 count += result;
             }
 
-            Console.WriteLine($"Count: {count}");
+            Console.WriteLine($"Count: {count}. {sw.ElapsedMilliseconds} ms");
+            
+            sw.Restart();
+            count = 0;
+            foreach (var line in input)
+            {
+                var result = Test2(line);
+                //Console.WriteLine($"Line: {line} Result: {result}");
+                count += result;
+            }
+            Console.WriteLine($"Count: {count}. {sw.ElapsedMilliseconds} ms");
 
-            input = GetInput("2026_04ss");
+            input = GetInput("2026_04");
+            sw.Restart();
             var barcode = String.Join("", input);
             Console.WriteLine($"Barcode: {barcode}");
-            count = Test(barcode);
-            Console.WriteLine($"Count: {count}");
-
+            count = Test2(barcode);
+            Console.WriteLine($"Count: {count}. {sw.ElapsedMilliseconds} ms");
         }
 
         private int Test(string match)
@@ -79,6 +93,38 @@
                     return false;
             }
             return true;
+        }
+
+        private int Test2(string barcode)
+        {
+            var count = 1;
+            while (true)
+            {
+                var code = new char[count];
+                var chunks = barcode.Chunk(count);
+                var found = true;
+                foreach (var chunk in chunks)
+                {
+                    for (var i = 0; i < chunk.Length; i++)
+                    {
+                        var c = chunk[i];
+                        if (c == '?')
+                            continue;
+                        if (code[i] != '\0' && code[i] != c)
+                        {
+                            found = false;
+                            break;
+                        }
+                        code[i] = c;
+                    }
+                    if (!found)
+                        break;
+                }
+                if (found)
+                    break;
+                count++;
+            }
+            return count;
         }
 
     }
