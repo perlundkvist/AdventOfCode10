@@ -95,12 +95,16 @@ public partial class DayBase
         }
 
 
-        public static void Print(List<Position> map, char print)
+        public static void Print(List<Position> map, char print, bool skipEmptyLinesAndCols )
         {
             for (var line = map.Min(m => m.Line); line <= map.Max(m => m.Line); line++)
             {
+                if (skipEmptyLinesAndCols && !map.Any(p => p.Line == line))
+                    continue;
                 for (var col = map.Min(m => m.Col); col <= map.Max(m => m.Col); col++)
                 {
+                    if (skipEmptyLinesAndCols && !map.Any(p => p.Col == col))
+                        continue;
                     var pos = map.FirstOrDefault(p => p.Line == line && p.Col == col);
                     Console.Write(pos == null ? ' ' : print);
                 }
