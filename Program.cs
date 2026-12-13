@@ -13,4 +13,4 @@ if (args.Any())
     return;
 }
 
-new AdventOfCode10.Aoc2026.Day09().Run();
+new AdventOfCode10.Aoc2026.Day11().Run();
