@@ -72,7 +72,7 @@ namespace AdventOfCode10.Aoc2026
             if (map[line, col] != '.')
                 return false;
             var current = new Position<char>(line, col, map[line, col]);
-            var adjacent = current.GetSurrounding(map);
+            var adjacent = current.GetSurroundingT(map);
             map[line, col] = GetValue(adjacent);
             return map[line, col] != '.';
         }
