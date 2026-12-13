@@ -202,7 +202,7 @@ public partial class DayBase
         public Position<T> Move(Position velocity) => new(Line + velocity.Line, Col + velocity.Col, Value);
 
         public Position GetPosition() => new(Line, Col);
-        public T Value { get; init; }
+        public T Value { get; set; }
 
         public void Deconstruct(out long Line, out long Col, out T Value)
         {
