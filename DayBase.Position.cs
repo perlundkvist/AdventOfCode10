@@ -83,15 +83,15 @@ public partial class DayBase
                 map.FirstOrDefault(p => p.Line == Line + 1 && p.Col == Col + 1)); // downRight
         }
 
-        public (Position? up, Position? down, Position? left, Position? right) GetSurrounding<T>(T[,] map)
+        public (Position<T>? up, Position<T>? down, Position<T>? left, Position<T>? right) GetSurrounding<T>(T[,] map)
         {
             var maxLine = map.GetLength(0) - 1;
             var maxCol = map.GetLength(1) - 1;
             return new (
-                Line > 0 ? new(Line - 1, Col) : null,
-                Line < maxLine  ? new(Line + 1, Col) : null,
-                Col > 0 ? new(Line, Col - 1) : null,
-                Col < maxCol ? new(Line, Col + 1) : null);
+                Line > 0 ? new Position<T>(Line - 1, Col, map[Line - 1, Col]) : null,
+                Line < maxLine  ? new Position<T>(Line + 1, Col, map[Line + 1, Col]) : null,
+                Col > 0 ? new Position<T>(Line, Col - 1, map[Line, Col - 1]) : null,
+                Col < maxCol ? new Position<T>(Line, Col + 1, map[Line, Col + 1]) : null);
         }
 
 

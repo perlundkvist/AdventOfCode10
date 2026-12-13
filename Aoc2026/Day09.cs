@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using static AdventOfCode10.DayBase;
 
 namespace AdventOfCode10.Aoc2026
 {
@@ -6,17 +7,15 @@ namespace AdventOfCode10.Aoc2026
     {
         internal void Run()
         {
-            var input = GetInput("2026_09s");
-            var map = new HashSet<Position<char>>();
-            var map2 = new char[input.Count, input[0].Length];
+            var input = GetInput("2026_09");
+            var map = new char[input.Count, input[0].Length];
             var sw = Stopwatch.StartNew();
             for (var line = 0; line < input.Count; line++)
             {
                 for (var col = 0; col < input[line].Length; col++)
                 {
                     var tile = input[line][col];
-                    map.Add(new Position<char>(line, col, tile));
-                    map2[line, col] = tile;
+                    map[line, col] = tile;
                 }
             }
             Console.WriteLine($"Time: {sw}");
@@ -25,71 +24,102 @@ namespace AdventOfCode10.Aoc2026
             while (true)
             {
                 var found = false;
-                foreach (var tile in map.Where(t => t.Value == '.'))
+                for (var line = 0; line < map.GetLength(0); line++)
                 {
-                    found =  UpdateTile2(tile, map2);
+                    for (var col = 0; col < map.GetLength(1); col++)
+                    {
+                        found = UpdateTile2(line, col, map) || found;
+                    }
                 }
                 if (!found)
                     break;
             }
 
             Console.WriteLine($"Time: {sw} ms");
+            sw.Restart();   
+            if (input.Count < 15)
+                DrawMap(map);
 
-            Logg.DoLog = true;
-            DrawMap(map2);
+            var maxLine = map.GetLength(0);
+            var maxCol = map.GetLength(1);
+            var totalCost = 0L;
+            for (var line = 0; line < maxLine; line++)
+            {
+                for (var col = 0; col < maxCol; col++)
+                {
+                    var tile = map[line, col];
+                    var cost = tile switch
+                    {
+                        '|' => 2,
+                        '-' => 3,
+                        'F' => 5,
+                        '7' => 7,
+                        'L' => 11,
+                        'J' => 13,
+                        _ => 0
+                    };  
+                    totalCost += cost * (1 + line + col * 1000);
+                }
+            }
 
-            //Position.Print(map);
-
-            //Console.WriteLine($"Total value: {numbers.Sum()}. 8590 too low");
+            Console.WriteLine($"Time: {sw} ms");
+            Console.WriteLine($"Total cost: {totalCost}");
 
         }
 
-        private bool UpdateTile(Position<char> tile, HashSet<Position<char>> map)
+        private bool UpdateTile2(int line, int col, char[,] map)
         {
-            var adjacent = tile.GetSurrounding<char>(map);
-            if (adjacent.up == null && adjacent.left == null)
-            { 
-                tile.Value = 'F';
-            }
-            else if (adjacent.up == null && adjacent.right == null)
-            {
-                tile.Value = '7';
-            }
-            else if (adjacent.down == null && adjacent.left == null)
-            {
-                tile.Value = 'L';
-            }
-            else if (adjacent.down == null && adjacent.right == null)
-            {
-                tile.Value = 'J';
-            }
-            return tile.Value != '.';
+            if (map[line, col] != '.')
+                return false;
+            var current = new Position<char>(line, col, map[line, col]);
+            var adjacent = current.GetSurrounding(map);
+            map[line, col] = GetValue(adjacent);
+            return map[line, col] != '.';
         }
 
-        private bool UpdateTile2(Position<char> tile, char[,] map)
+        private char GetValue((Position<char>? up, Position<char>? down, Position<char>? left, Position<char>? right) adjacent)
         {
-            var adjacent = tile.GetSurrounding<char>(map);
-            if (adjacent.up == null && adjacent.left == null)
-            {
-                tile.Value = 'F';
-                map[tile.Line, tile.Col] = 'F';
-            }
-            else if (adjacent.up == null && adjacent.right == null)
-            {
-                tile.Value = '7';
-                map[tile.Line, tile.Col] = '7'; 
-            }
-            else if (adjacent.down == null && adjacent.left == null)
-            {
-                tile.Value = 'L';
-                map[tile.Line, tile.Col] = 'L';
-            }
-            else if (adjacent.down == null && adjacent.right == null)
-            {
-                tile.Value = 'J';
-                map[tile.Line, tile.Col] = 'J';
-            }
-            return tile.Value != '.';
+            if (CanConnectUp(adjacent.up) && CanConnectDown(adjacent.down))
+                return '|';
+            if (CanConnectUp(adjacent.up) && CanConnectLeft(adjacent.left))
+                return 'J';
+            if (CanConnectUp(adjacent.up) && CanConnectRight(adjacent.right))
+                return 'L';
+            if (CanConnectDown(adjacent.down) && CanConnectLeft(adjacent.left))
+                return '7';
+            if (CanConnectDown(adjacent.down) && CanConnectRight(adjacent.right))
+                return 'F';
+            if (CanConnectLeft(adjacent.left) && CanConnectRight(adjacent.right))
+                return '-';
+
+            if (IsBlockedUp(adjacent.up) && IsBlockedLeft(adjacent.left))
+                return 'F';
+            if (IsBlockedUp(adjacent.up) && IsBlockedRight(adjacent.right))
+                return '7';
+            if (IsBlockedDown(adjacent.down) && IsBlockedLeft(adjacent.left))
+                return 'L';
+            if (IsBlockedDown(adjacent.down) && IsBlockedRight(adjacent.right))
+                return 'J';
+            if (IsBlockedUp(adjacent.up) && IsBlockedDown(adjacent.down))
+                return '-';
+            if (IsBlockedLeft(adjacent.left) && IsBlockedRight(adjacent.right))
+                return '|';
+
+            return '.';
         }
+
+        private bool CanConnectUp(Position<char>? up) => (up != null && (up.Value == '|' || up.Value == 'F' || up.Value == '7'));
+        
+        private bool CanConnectDown(Position<char>? down) => (down != null && (down.Value == '|' || down.Value == 'L' || down.Value == 'J'));
+        private bool CanConnectLeft(Position<char>? left) => (left != null && (left.Value == '-' || left.Value == 'L' || left.Value == 'F'));
+        private bool CanConnectRight(Position<char>? right) => (right != null && (right.Value == '-' || right.Value == 'J' || right.Value == '7'));
+
+        private bool IsBlockedUp(Position<char>? up) => (up == null || up.Value == '-' || up.Value == 'L' || up.Value == 'J' || up.Value == '#');
+
+        private bool IsBlockedDown(Position<char>? down) => (down == null || down.Value == '-' || down.Value == '7' || down.Value == 'F' || down.Value == '#');
+
+        private bool IsBlockedLeft(Position<char>? left) => (left == null || left.Value == '|' || left.Value == '7' || left.Value == 'J' || left.Value == '#');
+
+        private bool IsBlockedRight(Position<char>? right) => (right == null || right.Value == '|' || right.Value == 'L' || right.Value == 'F' || right.Value == '#');  
     }
 }
